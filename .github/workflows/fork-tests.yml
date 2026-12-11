@@ -1,0 +1,48 @@
+name: Fork tests
+
+# Fork-only (mel-con) test jobs. Kept in a separate file so syncing with
+# upstream open-telemetry/semantic-conventions never conflicts with checks.yml.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-unit-tests:
+    name: Policy unit tests (100% line coverage)
+    runs-on: ubuntu-latest
+    steps:
+    - name: check out code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: opa test
+      run: make test-policies
+
+    # On failure OPA prints the uncovered policy lines to stderr. The JSON
+    # report on stdout is discarded to keep the log readable.
+    - name: opa coverage threshold (100%)
+      run: |
+        image="docker.io/$(awk '$4=="opa" {print $2}' dependencies.Dockerfile)"
+        docker run --rm -u "$(id -u):$(id -g)" \
+          -v "$PWD/policies:/policies:ro" -v "$PWD/policies_test:/policies_test:ro" \
+          "$image" test --coverage --threshold 100 /policies /policies_test > /dev/null
+
+  policy-canary:
+    name: Policy canary (weaver end-to-end)
+    runs-on: ubuntu-latest
+    steps:
+    - name: check out code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: run canary registries through weaver + local policies
+      run: tests/policy-canary/run.sh
