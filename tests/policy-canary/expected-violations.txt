@@ -1,0 +1,6 @@
+# One finding ID per line. Order does not matter; duplicates do.
+brief_required
+namespace_owned_by_other_registry
+reference_attribute_counterpart_missing
+reference_attribute_type_invalid
+unbounded_attribute_required
