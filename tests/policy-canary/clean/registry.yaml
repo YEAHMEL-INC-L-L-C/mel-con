@@ -1,0 +1,40 @@
+# Near-misses for every local policy. None of these may produce a finding.
+groups:
+  - id: registry.canary
+    type: attribute_group
+    brief: Canary attributes.
+    attributes:
+      - id: canary.payload
+        type: string
+        stability: development
+        brief: Base payload.
+        examples: ["x"]
+      - id: canary.payload_ref
+        type: string
+        stability: development
+        brief: Valid reference with a counterpart.
+        examples: ["x"]
+      - id: canary.body
+        type: string
+        stability: development
+        brief: Unbounded body, only opt-in.
+        annotations:
+          value:
+            unbounded_size: true
+        examples: ["hello"]
+      # Prefix looks like an owned namespace but is not one.
+      - id: gen_ai_like.canary
+        type: string
+        stability: development
+        brief: Outside the gen_ai namespace.
+        examples: ["x"]
+  - id: span.canary.client
+    type: span
+    span_kind: client
+    stability: development
+    brief: Canary span.
+    attributes:
+      - ref: canary.body
+        requirement_level: opt_in
+      - ref: canary.payload
+        requirement_level: required

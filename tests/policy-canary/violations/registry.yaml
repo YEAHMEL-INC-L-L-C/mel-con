@@ -1,0 +1,47 @@
+# Each entry below deliberately breaks exactly one local policy in ../../../policies.
+# The expected finding IDs are listed in ../expected-violations.txt.
+groups:
+  - id: registry.canary
+    type: attribute_group
+    brief: Canary attributes.
+    attributes:
+      # brief.rego -> brief_required
+      - id: canary.no_brief
+        type: string
+        stability: development
+        brief: ""
+        examples: ["x"]
+      # reference_attributes.rego -> reference_attribute_counterpart_missing
+      # reference_attributes.rego -> reference_attribute_type_invalid
+      - id: canary.payload_ref
+        type: int
+        stability: development
+        brief: Reference with no counterpart and a non-string type.
+        examples: [1]
+      # unbounded_attributes.rego -> unbounded_attribute_required (via span below)
+      - id: canary.body
+        type: string
+        stability: development
+        brief: Unbounded body.
+        annotations:
+          value:
+            unbounded_size: true
+        examples: ["hello"]
+  # namespace_ownership.rego -> namespace_owned_by_other_registry
+  - id: registry.canary.owned
+    type: attribute_group
+    brief: Attribute in a namespace owned by another registry.
+    attributes:
+      - id: gen_ai.canary
+        type: string
+        stability: development
+        brief: Not allowed in core.
+        examples: ["x"]
+  - id: span.canary.client
+    type: span
+    span_kind: client
+    stability: development
+    brief: Canary span.
+    attributes:
+      - ref: canary.body
+        requirement_level: required

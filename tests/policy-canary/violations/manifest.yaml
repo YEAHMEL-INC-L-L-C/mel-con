@@ -1,0 +1,4 @@
+file_format: definition_manifest/2.0
+schema_url: https://example.com/schemas/canary-violations
+description: Canary registry. Every definition here MUST be rejected by the local policies.
+stability: development
